@@ -467,3 +467,9 @@
 - Ubuntu 24.04 x86_64、Rust 1.100.1，工作区运行 `cargo fmt --check`、`cargo test --locked`（含 GPUI 模拟窗口，221 通过，0 失败，0 忽略）和 `cargo clippy --locked --all-targets -- -D warnings` 均通过。Python 打包及性能样本测试 6 项通过，含模拟二进制旧名拒绝和桌面入口检查。ICO 与 PNG 字节未变。
 - 未生成新发布包，未执行 Linux 图形桌面、Wine 和 Windows 原生验收。后续核对实际程序图标、旧配置加载与新快捷方式。
 - 2026-12-23 · GitHub 仓库已更名为 [LING-LITONG/nopad](https://github.com/LING-LITONG/nopad)，仓库 ID 未变。同步共享 origin 的拉取和推送地址，更名时远端 main 为 `24e0669`，读取与模拟推送通过。
+
+## 2026-12-23 · Nopad 1.0.0-rc.2 候选版
+
+- 基于 `main` 的 `d9ddff6` 更新 Cargo 版本、锁文件和示例路径，沿用更名后的编辑器功能。只准备本地包，不上传。旧版 rc.1 的四项 SHA-256 校验通过。
+- Ubuntu 24.04 x86_64、Rust 1.100.1，rc.2 工作区的格式检查、Clippy 全目标检查、Rust 测试（含 GPUI 模拟窗口，221 通过，0 忽略）和 Python 打包与样本测试（6 通过）均通过。
+- 重新准备 LLVM 18、MSVC 14.44、Windows SDK 10.0.26100 交叉构建环境。使用 Wine 和 SDK 的 fxc 编译锁定源码中的 16 份着色器。Windows 原生桌面待验收。

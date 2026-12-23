@@ -204,12 +204,12 @@ python3 -B scripts/package.py
 
 两端均包含[使用说明模板](../scripts/使用说明.txt)生成的说明和十一份示例。0.8.0 增加四份编码样本，由 Python 编码器生成，打包单测对照固定字节。打包后核对 [main.cpp](examples/main.cpp)、[对齐样本](examples/alignment.txt)、[字体配置](examples/nopad-font.txt)和[中文路径样本](examples/周五%20待办.txt)为 UTF-8 BOM 和 CRLF。[hello.py](examples/hello.py)、[settings.json](examples/settings.json) 与 [Lilac.json](examples/Lilac.json) 使用无 BOM 的 UTF-8 和 LF。解压后比对程序字节与执行权限，再按[集中验收清单](plans/2026-12-18-试用包与集中验收.md)验证。
 
-源码包单独从已提交的 Git 版本生成。例如 1.0.0-rc.1 使用 `git archive --format=zip --prefix=nopad/ -o releases/1.0.0-rc.1/Nopad-1.0.0-rc.1-source.zip HEAD`。核对 ZIP 注释里的提交号、文件清单和内容，排除本地规则、协作记录、构建缓存及试用包。
+源码包单独从已提交的 Git 版本生成。例如 1.0.0-rc.2 使用 `git archive --format=zip --prefix=nopad/ -o releases/1.0.0-rc.2/Nopad-1.0.0-rc.2-source.zip HEAD`。核对 ZIP 注释里的提交号、文件清单和内容，排除本地规则、协作记录、构建缓存及试用包。
 
 打包脚本在版本目录生成 `SHA256SUMS`，包含两份二进制包和独立的 Windows 程序。核对源码归档后，在该目录执行以下命令补入源码校验值并检查四项。第一条命令只需执行一次。
 
 ```sh
-sha256sum Nopad-1.0.0-rc.1-source.zip >> SHA256SUMS
+sha256sum Nopad-1.0.0-rc.2-source.zip >> SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
 
