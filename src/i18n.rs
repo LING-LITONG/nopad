@@ -46,7 +46,7 @@ messages! {
     code_editing: "代码编辑", "Code Editing";
     ui_language: "界面语言", "Display Language";
     preference_failed: "未能保存界面语言，本次有效。", "Language setting not saved";
-    window_failed: "无法打开 Nodepad 窗口。", "Could not open the Nodepad window.";
+    window_failed: "无法打开 Nopad 窗口。", "Could not open the Nopad window.";
     file: "文件", "File";
     edit: "编辑", "Edit";
     search: "搜索", "Search";
@@ -108,7 +108,7 @@ messages! {
     theme_fallback: "无法读取上次的主题，已使用纸张。", "Last theme unavailable. Using Paper.";
     theme_failed: "主题操作失败", "Theme operation failed";
     theme_exists: "同名文件已存在，请另选文件名。", "File already exists. Choose another name.";
-    theme_invalid: "请使用有效的 Nodepad 主题 JSON 文件，大小不超过 64 KiB。", "Choose a valid Nodepad theme JSON file up to 64 KiB.";
+    theme_invalid: "请使用有效的 Nopad 主题 JSON 文件，大小不超过 64 KiB。", "Choose a valid Nopad theme JSON file up to 64 KiB.";
     system: "跟随系统", "System";
     light: "浅色", "Light";
     dark: "深色", "Dark";
@@ -209,7 +209,7 @@ impl UiLanguage {
     pub const ALL: [Self; 2] = [Self::Chinese, Self::English];
 
     fn path() -> Option<PathBuf> {
-        dirs::data_local_dir().map(|dir| dir.join("Nodepad").join("locale"))
+        crate::settings::data_dir().map(|dir| dir.join("locale"))
     }
 
     pub fn load() -> Self {
@@ -330,7 +330,7 @@ mod tests {
     #[test]
     fn preference_round_trips_and_falls_back_safely() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("Nodepad/locale");
+        let path = dir.path().join("Nopad/locale");
         assert_eq!(UiLanguage::read(&path), UiLanguage::Chinese);
         for lang in [UiLanguage::English, UiLanguage::Chinese] {
             lang.write(&path).unwrap();

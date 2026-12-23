@@ -6,7 +6,7 @@ const SIZE: Pixels = px(crate::settings::DEFAULT_SIZE as f32);
 fn aligned(name: &str, cx: &App) -> bool {
     let fonts = cx.text_system();
     let id = fonts.resolve_font(&font(name));
-    id != fonts.resolve_font(&font("nodepad-missing-font"))
+    id != fonts.resolve_font(&font("nopad-missing-font"))
         && fits_code_grid(|ch| fonts.layout_width(id, SIZE, ch))
 }
 
@@ -18,16 +18,35 @@ pub fn choices(cx: &App) -> Vec<String> {
         .collect()
 }
 
+fn font_config(exe: &std::path::Path) -> std::io::Result<String> {
+    match std::fs::read_to_string(exe.with_file_name("nopad-font.txt")) {
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            std::fs::read_to_string(exe.with_file_name("nodepad-font.txt"))
+        }
+        result => result,
+    }
+}
+
+#[test]
+fn legacy_font_config_is_used_only_when_new_file_is_missing() {
+    let dir = tempfile::tempdir().unwrap();
+    let exe = dir.path().join("nopad");
+    std::fs::write(dir.path().join("nodepad-font.txt"), "Old").unwrap();
+    assert_eq!(font_config(&exe).unwrap(), "Old");
+    std::fs::write(dir.path().join("nopad-font.txt"), "").unwrap();
+    assert_eq!(font_config(&exe).unwrap(), "");
+}
+
 pub fn select(selected: Option<&str>, cx: &App) -> SharedString {
     if let Some(name) = selected.filter(|name| !name.is_empty() && aligned(name, cx)) {
         return name.to_owned().into();
     }
     let preferred = std::env::current_exe()
         .ok()
-        .and_then(|path| std::fs::read_to_string(path.with_file_name("nodepad-font.txt")).ok())
+        .and_then(|path| font_config(&path).ok())
         .unwrap_or_default();
     let fonts = cx.text_system();
-    let missing = fonts.resolve_font(&font("nodepad-missing-font"));
+    let missing = fonts.resolve_font(&font("nopad-missing-font"));
     // Measure actual advances, including font substitution for CJK glyphs.
     if let Some(family) = aligned_family(&preferred, |name| aligned(name, cx)) {
         return family.to_owned().into();

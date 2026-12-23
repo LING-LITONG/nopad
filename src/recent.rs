@@ -1,4 +1,4 @@
-//! Only store file paths. Reload on each change to pick up other Nodepad windows.
+//! Only store file paths. Reload on each change to pick up other Nopad windows.
 use std::{
     fs, io,
     path::{Path, PathBuf},
@@ -17,7 +17,7 @@ impl RecentFiles {
         let store = if cfg!(test) {
             None
         } else {
-            dirs::data_local_dir().map(|dir| dir.join("Nodepad").join("recent.json"))
+            crate::settings::data_dir().map(|dir| dir.join("recent.json"))
         };
         Self::load(store)
     }

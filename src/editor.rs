@@ -48,7 +48,7 @@ use lines::LineAction;
 use multi::SelectWord;
 
 gpui_kit::actions!(
-    nodepad,
+    nopad,
     [
         Save,
         SaveAs,
@@ -388,7 +388,7 @@ impl Editor {
         if self.current().dirty {
             self.startup_error = None;
         }
-        window.set_window_title(&format!("{} — Nodepad", self.label()));
+        window.set_window_title(&format!("{} — Nopad", self.label()));
         cx.notify();
     }
 

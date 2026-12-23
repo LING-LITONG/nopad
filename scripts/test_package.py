@@ -16,12 +16,12 @@ class PackageTest(unittest.TestCase):
         self.target = Path(tmp.name)
         self.output = self.target / "releases"
         self.version = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
-        self.windows = self.target / "x86_64-pc-windows-msvc/release/nodepad.exe"
-        self.linux = self.target / "release/nodepad"
-        self.icon = (ROOT / "assets/nodepad.png").read_bytes()
+        self.windows = self.target / "x86_64-pc-windows-msvc/release/nopad.exe"
+        self.linux = self.target / "release/nopad"
+        self.icon = (ROOT / "assets/nopad.png").read_bytes()
         for path, magic in ((self.windows, b"MZ"), (self.linux, b"\x7fELF")):
             path.parent.mkdir(parents=True)
-            path.write_bytes(magic + self.icon + f"Nodepad  {self.version}".encode())
+            path.write_bytes(magic + self.icon + f"Nopad  {self.version}".encode())
         self.linux.chmod(0o755)
 
     def test_packages_preserve_samples_and_exclude_unrelated_files(self):
@@ -29,24 +29,26 @@ class PackageTest(unittest.TestCase):
         out = package(self.target, self.output)
         self.assertEqual(out.name, self.version)
         examples = {
-            "main.cpp", "hello.py", "settings.json", "alignment.txt", "nodepad-font.txt",
+            "main.cpp", "hello.py", "settings.json", "alignment.txt", "nopad-font.txt",
             "gbk.txt", "gb18030.txt", "utf16-le.txt", "utf16-be.txt",
             "周五 待办.txt", "Lilac.json", "使用说明.txt",
         }
-        prefix = f"nodepad-{self.version}/"
+        prefix = f"nopad-{self.version}/"
         with (
-            zipfile.ZipFile(out / "Nodepad-Windows-x64.zip") as win,
-            tarfile.open(out / "Nodepad-Linux-x86_64.tar.gz") as linux,
+            zipfile.ZipFile(out / "Nopad-Windows-x64.zip") as win,
+            tarfile.open(out / "Nopad-Linux-x86_64.tar.gz") as linux,
         ):
-            self.assertCountEqual(win.namelist(), examples | {"nodepad.exe"})
-            linux_files = {"nodepad", "nodepad.desktop", "nodepad.png"}
+            self.assertCountEqual(win.namelist(), examples | {"nopad.exe"})
+            linux_files = {"nopad", "nopad.desktop", "nopad.png"}
             self.assertCountEqual(linux.getnames(), [prefix + f for f in examples | linux_files])
-            desktop = linux.extractfile(prefix + "nodepad.desktop").read().decode().splitlines()
-            self.assertIn("Icon=nodepad", desktop)
-            self.assertIn("Exec=nodepad %F", desktop)
-            self.assertEqual(linux.extractfile(prefix + "nodepad.png").read(), self.icon)
-            self.assertTrue(linux.getmember(prefix + "nodepad").mode & 0o111)
-            self.assertEqual(win.read("nodepad.exe"), (out / "nodepad.exe").read_bytes())
+            desktop = linux.extractfile(prefix + "nopad.desktop").read().decode().splitlines()
+            self.assertIn("Name=Nopad", desktop)
+            self.assertIn("StartupWMClass=nopad", desktop)
+            self.assertIn("Icon=nopad", desktop)
+            self.assertIn("Exec=nopad %F", desktop)
+            self.assertEqual(linux.extractfile(prefix + "nopad.png").read(), self.icon)
+            self.assertTrue(linux.getmember(prefix + "nopad").mode & 0o111)
+            self.assertEqual(win.read("nopad.exe"), (out / "nopad.exe").read_bytes())
             for name in examples - {"使用说明.txt"}:
                 self.assertEqual(win.read(name), linux.extractfile(prefix + name).read())
             self.assertTrue(win.read("main.cpp").startswith(b"\xef\xbb\xbf#include <iostream>\r\n"))
@@ -63,7 +65,7 @@ class PackageTest(unittest.TestCase):
     def test_checksums_cover_only_the_distributed_binaries(self):
         out = package(self.target, self.output)
         expected = {
-            "nodepad.exe", "Nodepad-Windows-x64.zip", "Nodepad-Linux-x86_64.tar.gz"
+            "nopad.exe", "Nopad-Windows-x64.zip", "Nopad-Linux-x86_64.tar.gz"
         }
         lines = (out / "SHA256SUMS").read_text(encoding="ascii").splitlines()
         self.assertEqual(len(lines), len(expected))
@@ -76,6 +78,12 @@ class PackageTest(unittest.TestCase):
     def test_mismatched_builds_leave_no_partial_release(self):
         self.linux.write_bytes(self.linux.read_bytes() + b"0")
         with self.assertRaises(ValueError):
+            package(self.target, self.output)
+        self.assertFalse((self.output / self.version).exists())
+
+    def test_renamed_legacy_binary_is_rejected(self):
+        self.windows.write_bytes(self.windows.read_bytes().replace(b"Nopad  ", b"Nodepad  "))
+        with self.assertRaisesRegex(ValueError, "Expected Nopad"):
             package(self.target, self.output)
         self.assertFalse((self.output / self.version).exists())
 

@@ -8,7 +8,7 @@ const MAX_MATCHES: usize = 1_000;
 const AUTO_HIGHLIGHT_BYTES: usize = 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, gpui_kit::Action)]
-#[action(namespace = nodepad, no_json)]
+#[action(namespace = nopad, no_json)]
 pub(super) enum SelectWord {
     Next,
     All,

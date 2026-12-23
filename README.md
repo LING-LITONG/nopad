@@ -1,6 +1,8 @@
-# Nodepad
+# Nopad
 
 用 Rust 和 GPUI Kit 开发的轻量代码编辑器，优先支持 Windows。可以直接打开多份源文件，不需要创建项目。
+
+原名 Nodepad。旧版用户请看[升级说明](doc/usage.md#从-nodepad-升级)。
 
 **[1.0.0-rc.1 候选版](doc/usage.md#保存与关闭提示)** 在关闭、重新加载和覆盖前显示文件路径，方便区分同名标签。Linux 提示支持 `Esc` 取消、`Tab` 切换和回车确认。Windows 继续使用系统提示框，待原生桌面验收。
 
@@ -30,7 +32,7 @@ To switch to English, choose **文件 → 设置… → English**.
 
 打开“帮助”菜单可核对版本。[1.0.0-rc.1 候选包](doc/usage.md#试用-windows-x64-版)包含四份编码示例、可导入的 `Lilac.json` 和编辑样本。
 
-解压 Windows x64 试用包，双击 `nodepad.exe`，把 `main.cpp` 拖到窗口中，按 `Ctrl+G`，输入 `12` 并回车。修改一行后按 `Ctrl+S` 保存。点击底栏的语言名称即可切换高亮。
+解压 Windows x64 试用包，双击 `nopad.exe`，把 `main.cpp` 拖到窗口中，按 `Ctrl+G`，输入 `12` 并回车。修改一行后按 `Ctrl+S` 保存。点击底栏的语言名称即可切换高亮。
 
 混合换行文件只读。目标编码无法无损表示文本时，保存会停止并保留原件和修改。0.4.0 和 0.5.0 均已通过用户验收。
 

@@ -1,4 +1,12 @@
-# Nodepad 使用说明（1.0.0-rc.1 候选版）
+# Nopad 使用说明（1.0.0-rc.1 候选版）
+
+## 从 Nodepad 升级
+
+新安装将设置、界面语言、主题和最近文件保存在本机数据目录下的 `Nopad` 中。若只有旧目录 `Nodepad`，程序继续在原处读写。两个目录都存在时只使用 `Nopad`，不会合并或删除旧数据。下文路径以新安装为例。
+
+程序旁的 `nopad-font.txt` 优先。只有缺少该文件时才读取同目录的 `nodepad-font.txt`。新版试用包自带字体示例，若已自定义字体列表，请将旧文件内容复制到新文件。旧版快捷方式和文件关联仍指向原程序，可重新选择 `nopad.exe`。Linux 桌面入口请按[安装说明](#linux-试用注意事项)重新安装。
+
+本文使用更名后的构建名称。已发布的 Nodepad 试用包和早期截图保留旧名。
 
 ## 编辑器布局
 
@@ -19,11 +27,11 @@
 
 ## 试用 Windows x64 版
 
-图标修复版的 `nodepad.exe` 自带青绿色纸飞机图标，单独复制程序即可保留图标。此前同版本的试用包没有这个图标。
+`nopad.exe` 自带青绿色纸飞机图标，单独复制程序即可保留图标。
 
 Windows 和 Linux 试用包均包含以下示例及可导入的 `Lilac.json`。建议在解压目录的副本中试用。
 
-1. 解压 `releases/1.0.0-rc.1/Nodepad-Windows-x64.zip`。双击 `nodepad.exe`，按 `Ctrl+O` 选择同目录的 `main.cpp`。也可以把文件拖到窗口或程序图标上。
+1. 解压 `releases/1.0.0-rc.1/Nopad-Windows-x64.zip`。双击 `nopad.exe`，按 `Ctrl+O` 选择同目录的 `main.cpp`。也可以把文件拖到窗口或程序图标上。
 2. 按 `Ctrl+G`，输入 `12` 后回车。光标跳到第 12 行开头，可以直接编辑。试试把 `return 0;` 改成 `return 1;`。
 3. 标签出现未保存圆点后，打开同目录的 `hello.py`。按 `Ctrl+Shift+Tab` 回到 `main.cpp`，按 `Ctrl+S` 保存。确认圆点消失。想保留原件可直接按 `Ctrl+Shift+S` 另存，成功后会继续编辑副本。
 
@@ -59,16 +67,16 @@ Windows 和 Linux 试用包均包含以下示例及可导入的 `Lilac.json`。�
 
 ![Windows 版在 Wine 下切至英文界面并显示空格与行尾](images/2026-12-17-windows-0.7.0-endings.png)
 
-除大文件的临时折行选择外，这些设置适用于所有标签，写入本机 `Nodepad/editor.json`，重启后沿用。界面字体和菜单大小不随正文字号缩放。选中的字体不可用时自动回退。切换显示选项不会产生未保存标记或写入文档。
+除大文件的临时折行选择外，这些设置适用于所有标签，写入本机 `Nopad/editor.json`，重启后沿用。界面字体和菜单大小不随正文字号缩放。选中的字体不可用时自动回退。切换显示选项不会产生未保存标记或写入文档。
 
 ### 导入和导出主题
 
 1. 在外观面板中点 **导出…**，另存为新的 `.json` 文件。导出包含浅色、深色和当前代码配色。未输入扩展名时自动补上 `.json`。为保护已有文件，重名时需要换一个文件名。
-2. 用 Nodepad 打开这份 JSON，修改颜色后保存。也可以直接试用[淡紫色示例](examples/Lilac.json)。主题文件使用 UTF-8，大小不超过 64 KiB。完整字段见[主题文件格式](development.md#主题文件格式)。
+2. 用 Nopad 打开这份 JSON，修改颜色后保存。也可以直接试用[淡紫色示例](examples/Lilac.json)。主题文件使用 UTF-8，大小不超过 64 KiB。完整字段见[主题文件格式](development.md#主题文件格式)。
 3. 点 **导入…** 选择文件。导入成功即应用，并将解析后的完整主题复制到本机主题目录。原文件不受影响。主题列表用文件名区分自定义主题，重名时可把待导入文件改名。
 4. 以后编辑**本机主题目录里的副本**，保存后在界面主题下拉列表中选择 **重新加载主题**。重新加载会保留手选的代码配色。要查看 JSON 里的语法色，选择代码配色的“默认”。
 
-Windows 主题目录是 `%LOCALAPPDATA%\Nodepad\themes`。Linux 使用 `$XDG_DATA_HOME/Nodepad/themes/`，通常是 `~/.local/share/Nodepad/themes/`。也可以直接把文件放入该目录，再打开主题列表。无效文件在导入或重载时会提示并保留当前效果。启动时找不到上次选择的主题或读取失败，会暂用纸张，外观面板显示提示。
+Windows 主题目录是 `%LOCALAPPDATA%\Nopad\themes`。Linux 使用 `$XDG_DATA_HOME/Nopad/themes/`，通常是 `~/.local/share/Nopad/themes/`。也可以直接把文件放入该目录，再打开主题列表。无效文件在导入或重载时会提示并保留当前效果。启动时找不到上次选择的主题或读取失败，会暂用纸张，外观面板显示提示。
 
 ## 切换界面语言
 
@@ -164,11 +172,11 @@ To switch to English, choose **文件 → 设置… → English**. To switch bac
 
 切换标签时不用先保存。每个标签独立保留选区、光标、滚动位置、语法高亮、撤销和重做记录。`Ctrl+S` 只保存当前标签。另存为时，请选择其他标签没有打开的路径。
 
-最近记录只在本机保存最多 10 条路径，来自成功打开或另存的文件，按最近使用时间排列。Windows 使用 `%LOCALAPPDATA%\Nodepad\recent.json`，Linux 使用 `$XDG_DATA_HOME/Nodepad/recent.json`，默认在 `~/.local/share/Nodepad/` 下。
+最近记录只在本机保存最多 10 条路径，来自成功打开或另存的文件，按最近使用时间排列。Windows 使用 `%LOCALAPPDATA%\Nopad\recent.json`，Linux 使用 `$XDG_DATA_HOME/Nopad/recent.json`，默认在 `~/.local/share/Nopad/` 下。
 
 ## 文件被其他程序修改时
 
-切回窗口、切换标签或再次打开当前路径时，Nodepad 会检查磁盘。点击“重新加载”可读入新版本，有未保存的内容时会再次询问。“保留当前”会收起这次提醒，可以继续编辑。想再看提醒时，重新选择同一文件。
+切回窗口、切换标签或再次打开当前路径时，Nopad 会检查磁盘。点击“重新加载”可读入新版本，有未保存的内容时会再次询问。“保留当前”会收起这次提醒，可以继续编辑。想再看提醒时，重新选择同一文件。
 
 保存到原路径时还会复查文件内容。如果磁盘版本变了，可以取消、另存到其他路径或确认覆盖。文件已删除时，可另存为副本，也可在看到删除提醒后按 `Ctrl+S`，确认重新创建。拿不准该保留哪个版本时，先另存为副本。
 
@@ -178,7 +186,7 @@ To switch to English, choose **文件 → 设置… → English**. To switch bac
 
 ![0.3.1 在 Wine 下显示中英文对齐示例](images/2026-12-16-windows-0.3.1-alignment.png)
 
-可直接在[外观面板](#外观与个性化)选择正文字体。若希望自定义自动模式的优先顺序，在可执行文件旁编辑 `nodepad-font.txt`，每行写一个已安装的字体名称，如 `Sarasa Mono SC`。保存为 UTF-8 后重新启动。空行和以 `#` 开头的行会被忽略。程序按顺序跳过未安装或字宽不匹配的字体，再尝试内置候选列表。所有行都注释掉即可恢复自动选择。
+可直接在[外观面板](#外观与个性化)选择正文字体。若希望自定义自动模式的优先顺序，在可执行文件旁编辑 `nopad-font.txt`，每行写一个已安装的字体名称，如 `Sarasa Mono SC`。保存为 UTF-8 后重新启动。空行和以 `#` 开头的行会被忽略。程序按顺序跳过未安装或字宽不匹配的字体，再尝试内置候选列表。所有行都注释掉即可恢复自动选择。
 
 试用包使用本机字体。如果没有合适的字体，程序将沿用可用的等宽字体，此时中英文可能无法对齐。可以安装支持中文的等宽编程字体后重启。表情、组合字符及需要其他字体显示的罕见字符可能有不同宽度。
 
@@ -270,19 +278,19 @@ Windows 使用系统对话框。Linux 可直接点按钮，或按 `Tab`、`Shift
 
 - 新文档默认 UTF-8 无 BOM。已有文件默认沿用读取时的编码和换行。新文档或没有换行的文件在 Windows 上默认 CRLF，其他平台默认 LF。
 - 混用 LF 和 CRLF 的文件只读，仍可选中、复制和跳转。保存需要能在目标目录创建临时文件并替换目标。只读目标和符号链接请另存到普通文件。
-- 命令行可以传入多个文件路径，例如 `nodepad.exe main.cpp hello.py`。暂不支持恢复上次会话或跨窗口拖动标签。读取或解码失败会显示原因，仍可用 `Ctrl+O` 选择其他文件。窗口创建返回错误时，Windows 版会显示系统提示。
+- 命令行可以传入多个文件路径，例如 `nopad.exe main.cpp hello.py`。暂不支持恢复上次会话或跨窗口拖动标签。读取或解码失败会显示原因，仍可用 `Ctrl+O` 选择其他文件。窗口创建返回错误时，Windows 版会显示系统提示。
 - 外部修改检查不会实时监视文件，也不会锁定磁盘文件。检查和替换之间仍可能发生并发写入。另存到其他已有文件时，请核对系统对话框中的目标路径。需要保留特殊权限、硬链接或其他文件元数据时，请另存为副本。
 
 ## Linux 试用注意事项
 
-- 解压 `releases/1.0.0-rc.1/Nodepad-Linux-x86_64.tar.gz`，进入 `nodepad-1.0.0-rc.1`，在图形桌面的终端运行 `./nodepad main.cpp`。该包在 Ubuntu 24.04 x86_64 构建，依赖系统图形库、字体和桌面服务。
-- X11 窗口自带图标。要让应用菜单和 Wayland 桌面识别图标，可在含 `nodepad.desktop` 的解压目录执行以下命令。需确保桌面会话的 `PATH` 包含 `~/.local/bin`。命令会更新当前用户同名的程序和桌面文件。
+- 解压 `releases/1.0.0-rc.1/Nopad-Linux-x86_64.tar.gz`，进入 `nopad-1.0.0-rc.1`，在图形桌面的终端运行 `./nopad main.cpp`。该包在 Ubuntu 24.04 x86_64 构建，依赖系统图形库、字体和桌面服务。
+- X11 窗口自带图标。要让应用菜单和 Wayland 桌面识别图标，可在含 `nopad.desktop` 的解压目录执行以下命令。需确保桌面会话的 `PATH` 包含 `~/.local/bin`。命令会更新当前用户同名的程序和桌面文件。
 
   ```sh
   data="${XDG_DATA_HOME:-$HOME/.local/share}"
-  install -Dm755 nodepad "$HOME/.local/bin/nodepad"
-  install -Dm644 nodepad.png "$data/icons/hicolor/128x128/apps/nodepad.png"
-  install -Dm644 nodepad.desktop "$data/applications/nodepad.desktop"
+  install -Dm755 nopad "$HOME/.local/bin/nopad"
+  install -Dm644 nopad.png "$data/icons/hicolor/128x128/apps/nopad.png"
+  install -Dm644 nopad.desktop "$data/applications/nopad.desktop"
   ```
 
 - `Ctrl+O`、首次保存和另存为需要桌面文件选择服务。在 Ubuntu 24.04 上用 GTK 文件选择器验证过。

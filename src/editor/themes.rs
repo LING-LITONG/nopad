@@ -270,7 +270,7 @@ impl Editor {
             .themes
             .active
             .with_palette(self.settings.appearance.palette);
-        let choice = cx.prompt_for_new_path(Path::new(""), Some("nodepad-theme.json"));
+        let choice = cx.prompt_for_new_path(Path::new(""), Some("nopad-theme.json"));
         cx.spawn_in(window, async move |this, cx| {
             let result = match choice.await {
                 Ok(Ok(Some(mut path))) => {

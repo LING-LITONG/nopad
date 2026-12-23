@@ -1,5 +1,5 @@
 [package]
-name = "nodepad"
+name = "nopad"
 version = "1.0.0-rc.1"
 edition = "2024"
 

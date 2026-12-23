@@ -31,7 +31,7 @@ pub(super) fn divider(cx: &App) -> gpui_kit::Div {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, gpui_kit::Action)]
-#[action(namespace = nodepad, no_json)]
+#[action(namespace = nopad, no_json)]
 pub(super) enum ViewAction {
     Toolbar(Toolbar),
     Tool(&'static str),
@@ -383,7 +383,7 @@ impl Editor {
                 .min_w(px(200.))
                 .scrollable(true)
                 .max_h(window.viewport_size().height - px(55.))
-                .label(concat!("Nodepad  ", env!("CARGO_PKG_VERSION")))
+                .label(concat!("Nopad  ", env!("CARGO_PKG_VERSION")))
                 .label(ui.shortcuts())
                 .menu(ui.open(), Box::new(OpenFile))
                 .menu(ui.find(), Box::new(Search))
@@ -449,7 +449,7 @@ impl Editor {
             .when(show_logo, |row| {
                 row.child(
                     gpui_kit::svg()
-                        .path("nodepad.svg")
+                        .path("nopad.svg")
                         .size(px(18.))
                         .mr_2()
                         .flex_shrink_0()

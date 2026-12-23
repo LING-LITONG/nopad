@@ -24,6 +24,6 @@ jobs:
         run: cargo build --release --locked
       - uses: actions/upload-artifact@v7
         with:
-          name: nodepad-windows-x64-prototype
-          path: target/release/nodepad.exe
+          name: nopad-windows-x64-prototype
+          path: target/release/nopad.exe
           if-no-files-found: error

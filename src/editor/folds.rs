@@ -3,7 +3,7 @@ use super::*;
 use gpui_kit::Focusable;
 
 #[derive(Clone, Copy, Debug, PartialEq, gpui_kit::Action)]
-#[action(namespace = nodepad, no_json)]
+#[action(namespace = nopad, no_json)]
 pub(super) enum FoldAction {
     Fold,
     Unfold,

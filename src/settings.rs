@@ -7,6 +7,21 @@ use std::{
 };
 use tempfile::NamedTempFile;
 
+pub fn data_dir() -> Option<PathBuf> {
+    dirs::data_local_dir().map(|base| preference_dir(&base))
+}
+
+fn preference_dir(base: &Path) -> PathBuf {
+    let current = base.join("Nopad");
+    let legacy = base.join("Nodepad");
+    // Keep all preferences and imported themes together across upgrades.
+    if !current.exists() && legacy.is_dir() {
+        legacy
+    } else {
+        current
+    }
+}
+
 pub fn write_preference(path: &Path, data: &[u8]) -> io::Result<()> {
     let dir = path.parent().expect("preference has a parent directory");
     fs::create_dir_all(dir)?;
@@ -141,7 +156,7 @@ impl Default for EditorSettings {
 
 impl EditorSettings {
     fn path() -> Option<PathBuf> {
-        dirs::data_local_dir().map(|dir| dir.join("Nodepad").join("editor.json"))
+        data_dir().map(|dir| dir.join("editor.json"))
     }
 
     pub fn theme_folder() -> Option<PathBuf> {
@@ -190,6 +205,18 @@ impl EditorSettings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preference_directory_keeps_legacy_data_together() {
+        let base = tempfile::tempdir().unwrap();
+        let current = base.path().join("Nopad");
+        let legacy = base.path().join("Nodepad");
+        assert_eq!(preference_dir(base.path()), current);
+        fs::create_dir_all(legacy.join("themes")).unwrap();
+        assert_eq!(preference_dir(base.path()), legacy);
+        fs::create_dir(&current).unwrap();
+        assert_eq!(preference_dir(base.path()), current);
+    }
 
     #[test]
     fn toolbar_and_layout_round_trip_without_resetting_appearance() {
@@ -241,7 +268,7 @@ mod tests {
     #[test]
     fn editor_preferences_round_trip_and_invalid_settings_restore_defaults() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("Nodepad/editor.json");
+        let path = dir.path().join("Nopad/editor.json");
         let initial = EditorSettings::read(&path);
         assert!(initial.auto_close && initial.indent_guides);
         for (auto_close, indent_guides) in [(false, true), (true, false), (false, false)] {

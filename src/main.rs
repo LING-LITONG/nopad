@@ -64,8 +64,8 @@ impl AssetSource for AppAssets {
         if path == "save.svg" {
             return Ok(Some(include_bytes!("save.svg").as_slice().into()));
         }
-        if path == "nodepad.svg" {
-            return Ok(Some(include_bytes!("nodepad.svg").as_slice().into()));
+        if path == "nopad.svg" {
+            return Ok(Some(include_bytes!("nopad.svg").as_slice().into()));
         }
         match EditorIcons.load(path)? {
             Some(icon) => Ok(Some(icon)),
@@ -137,12 +137,12 @@ fn window_options(bounds: Bounds<gpui_kit::Pixels>) -> WindowOptions {
     WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         window_min_size: Some(size(px(360.), px(220.))),
-        // Wayland matches nodepad.desktop by app ID. X11 reads the pixels directly.
+        // Wayland matches nopad.desktop by app ID. X11 reads the pixels directly.
         #[cfg(target_os = "linux")]
-        app_id: Some("nodepad".into()),
+        app_id: Some("nopad".into()),
         #[cfg(target_os = "linux")]
         icon: image::load_from_memory_with_format(
-            include_bytes!("../assets/nodepad.png"),
+            include_bytes!("../assets/nopad.png"),
             image::ImageFormat::Png,
         )
         .ok()
@@ -165,7 +165,7 @@ fn report_window_error(message: &str) {
             MessageBoxW(
                 None,
                 &HSTRING::from(message),
-                w!("Nodepad"),
+                w!("Nopad"),
                 MB_OK | MB_ICONERROR,
             );
         }
@@ -242,7 +242,7 @@ mod tests {
     #[test]
     fn linux_window_has_an_offline_icon_and_desktop_id() {
         let options = window_options(Bounds::default());
-        assert_eq!(options.app_id.as_deref(), Some("nodepad"));
+        assert_eq!(options.app_id.as_deref(), Some("nopad"));
         let icon = options.icon.expect("embedded PNG should decode");
         assert_eq!(icon.dimensions(), (128, 128));
         assert_eq!(icon.get_pixel(0, 0)[3], 0);
@@ -292,7 +292,7 @@ mod tests {
 #[test]
 fn window_icons_are_available_offline() {
     use gpui_kit::{AssetSource, assets::IconName::*};
-    for asset in ["nodepad.svg", "save.svg"] {
+    for asset in ["nopad.svg", "save.svg"] {
         assert!(AppAssets.load(asset).unwrap().is_some());
     }
     for icon in [

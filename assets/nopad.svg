@@ -10,7 +10,7 @@
     </linearGradient>
   </defs>
   <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)" stroke="url(#edge)" stroke-width="2"/>
-  <!-- The paper plane from src/nodepad.svg, with the underside of the fold shaded. -->
+  <!-- The paper plane from src/nopad.svg, with the underside of the fold shaded. -->
   <g transform="translate(14 16) scale(4)">
     <path fill="#fffdf4" d="M22.7 2.9 19 21a1.5 1.5 0 0 1-2.35.9l-6.1-4.48L8.1 20v-5.16L18.64 5.9 5.96 13.37l-4.1-1.8a1.25 1.25 0 0 1 0-2.3L20.9 1.45a1.32 1.32 0 0 1 1.8 1.45Z"/>
     <path fill="#8fe3c5" d="M8.1 14.84 10.55 17.42 8.1 20Z"/>

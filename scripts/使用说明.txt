@@ -1,12 +1,14 @@
-Nodepad {version}  ·  候选版
+Nopad {version}  ·  候选版
 
-Windows x64  解压后双击 nodepad.exe，或将 main.cpp 拖到程序图标上。此试用版未经签名，Windows 原生验收待完成。
-Linux x86_64  在解压目录执行 ./nodepad main.cpp。需要图形桌面和文件选择服务。X11 下拼音切换偶尔失败。
+从 Nodepad 升级时，若本机没有 Nopad 数据目录，程序会沿用旧目录。自定义过 nodepad-font.txt 的用户，请把原有字体列表复制到新版 nopad-font.txt。
+
+Windows x64  解压后双击 nopad.exe，或将 main.cpp 拖到程序图标上。此试用版未经签名，Windows 原生验收待完成。
+Linux x86_64  在解压目录执行 ./nopad main.cpp。需要图形桌面和文件选择服务。X11 下拼音切换偶尔失败。
 Windows 程序和 Linux X11 窗口内置纸飞机图标。Linux 如需应用菜单入口，请确认桌面 PATH 包含 ~/.local/bin，在解压目录运行以下命令安装或更新当前用户的副本。
 data="${{XDG_DATA_HOME:-$HOME/.local/share}}"
-install -Dm755 nodepad "$HOME/.local/bin/nodepad"
-install -Dm644 nodepad.png "$data/icons/hicolor/128x128/apps/nodepad.png"
-install -Dm644 nodepad.desktop "$data/applications/nodepad.desktop"
+install -Dm755 nopad "$HOME/.local/bin/nopad"
+install -Dm644 nopad.png "$data/icons/hicolor/128x128/apps/nopad.png"
+install -Dm644 nopad.desktop "$data/applications/nopad.desktop"
 
 在“帮助”菜单核对版本号。界面语言在“文件 → 设置…”中切换，按 Esc 返回正文。
 To switch to English, choose 文件 → 设置… → English. Switch back via File → Settings… → 简体中文.
@@ -47,7 +49,7 @@ under Save with Encoding and click LF or CRLF to change line endings. Save As ke
 点击“导入…”选择随包的 Lilac.json 试用淡紫色。导入会建立本地副本，原文件保持不变。
 点击“导出…”另存主题到新文件。在界面主题列表可重新加载本地副本，或切回纸张。
 可调整字体、字号、代码配色、制表宽度、自动换行和空白标记。Ctrl+滚轮缩放正文，Ctrl+0 恢复默认字号。
-打开 alignment.txt 检查各行竖线。可在 nodepad-font.txt 指定本机已安装的字体，重启后生效。
+打开 alignment.txt 检查各行竖线。可在 nopad-font.txt 指定本机已安装的字体，重启后生效。
 Choose a layout under View → Toolbar. Press Ctrl+, to open Appearance and import Lilac.json.
 Use Ctrl+wheel to zoom, Ctrl+0 to reset the font size and F11 to toggle Focus Mode.
 

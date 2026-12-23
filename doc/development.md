@@ -1,4 +1,4 @@
-# Nodepad 开发说明
+# Nopad 开发说明
 
 Cargo 项目使用 Rust 2024 版语法。当前锁文件选用 GPUI Kit 1.0.0 及其配套的 GPUI。使用 `--locked` 复现开发依赖，提交依赖变更时同步更新 `Cargo.lock`。
 
@@ -13,10 +13,10 @@ rustc -vV
 cmake --version
 cargo test --locked
 cargo build --release --locked
-.\target\release\nodepad.exe "周五 待办.txt"
+.\target\release\nopad.exe "周五 待办.txt"
 ```
 
-仓库包含手动触发的 [Windows prototype 工作流](../.github/workflows/windows.yml)。如在 GitHub 托管且默认分支已包含该工作流，可在 Actions 中手动运行。测试与构建成功后，工作流将 `nodepad.exe` 存为 `nodepad-windows-x64-prototype` 构建产物。仍需按 [Windows 原型验收清单](plans/2026-12-16-快速打开与编辑文本.md#windows-原型验收)单独验证桌面操作。
+仓库包含手动触发的 [Windows prototype 工作流](../.github/workflows/windows.yml)。如在 GitHub 托管且默认分支已包含该工作流，可在 Actions 中手动运行。测试与构建成功后，工作流将 `nopad.exe` 存为 `nopad-windows-x64-prototype` 构建产物。仍需按 [Windows 原型验收清单](plans/2026-12-16-快速打开与编辑文本.md#windows-原型验收)单独验证桌面操作。
 
 [Cargo 目标配置](../.cargo/config.toml)为 `x86_64-pc-windows-msvc` 启用 `+crt-static`。运行库静态链接，窗口仍使用 Windows 系统的 DirectWrite、Direct3D 11 和 ICU 等组件。
 
@@ -69,7 +69,7 @@ export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUNNER=/path/to/wine64
 cargo clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings
 cargo test --locked --target x86_64-pc-windows-msvc
 cargo build --release --locked --target x86_64-pc-windows-msvc
-llvm-readobj --file-headers --coff-imports target/x86_64-pc-windows-msvc/release/nodepad.exe
+llvm-readobj --file-headers --coff-imports target/x86_64-pc-windows-msvc/release/nopad.exe
 ```
 
 发布前检查 PE 头为 AMD64 和 Windows GUI、导入表无动态 VC++ 运行库、全部 16 份着色器字节码已嵌入。0.3.0 的 Windows ZIP 包含 `nodepad.exe`、`main.cpp`、`hello.py`、`settings.json`、`周五 待办.txt` 和 `使用说明.txt`。Linux 压缩包使用 Linux 可执行文件和相同示例，保留执行权限。0.3.1 两个包增加 `alignment.txt` 与可选的 `nodepad-font.txt`，不打包系统字体。解压后比对程序字节并运行窗口检查。
@@ -80,7 +80,9 @@ Windows 目标自动化测试用 Wine 9 运行。窗口检查用 Xvfb 和 Wine 1
 
 `src/i18n.rs` 管理界面语言和文案。静态文案在 `messages!` 中成对添加，包含参数的提示由方法格式化。应用和 GPUI 组件共用 `zh-CN` 或 `en`。启动和切换时调用 `gpui_kit::component::set_locale`，窗口刷新时沿用各标签的编辑组件。
 
-偏好保存在 `dirs::data_local_dir()` 下的 `Nodepad/locale`。只在切换时写入语言代码，通过同目录临时文件替换，独立于最近记录。用 `cargo test --locked i18n` 检查偏好读写，用 `cargo test --locked editor::tests::locale` 检查设置页、撤销、英文保存冲突与错误后的焦点。用 `cargo test --locked minimum_window_can_reach_settings` 验证最小窗口。测试不会改写用户的真实设置。
+下文使用新安装的目录名。所有偏好路径通过 `settings::data_dir()` 选择，旧目录的兼容规则见[升级说明](usage.md#从-nodepad-升级)。
+
+偏好保存在 `dirs::data_local_dir()` 下的 `Nopad/locale`。只在切换时写入语言代码，通过同目录临时文件替换，独立于最近记录。用 `cargo test --locked i18n` 检查偏好读写，用 `cargo test --locked editor::tests::locale` 检查设置页、撤销、英文保存冲突与错误后的焦点。用 `cargo test --locked minimum_window_can_reach_settings` 验证最小窗口。测试不会改写用户的真实设置。
 
 用 `cargo test --locked settings_choices` 检查中英文在常规、窄、矮和最小窗口中语言选项的等宽布局和两个开关的实际位置。用 `cargo test --locked settings_support_arrow_keys` 检查方向键、Tab、空格以及退出设置后正文焦点的恢复。
 
@@ -143,13 +145,13 @@ Windows 目标自动化测试用 Wine 9 运行。窗口检查用 Xvfb 和 Wine 1
 
 用 `cargo test --locked code_font` 检查字宽判定、字体优先级和回退。分别打开随包的 `alignment.txt` 和中英文混排的代码注释，用 100%、125%、150% 缩放检查末尾竖线横坐标。向“中文”后插入一个字母，保存、撤销、再保存，确认文件字节恢复。
 
-[Notepad++ 的默认样式](https://github.com/notepad-plus-plus/npp-usermanual/blob/master/content/docs/preferences.md#style-configurator)为不同语言提供基础字体，[Sublime Text 的字体设置](https://www.sublimetext.com/docs/font.html)允许指定编辑字体。[VS Code 的字体测量实现](https://github.com/microsoft/vscode/blob/main/src/vs/editor/browser/config/fontMeasurements.ts)分别测量半角、全角、空格和数字。Nodepad 在创建编辑区时用 GPUI 的 `layout_width` 检查常用中英文字符。所有语言共用选中的正文字体，主题和菜单字体独立。使用字体本身的排版结果，保留编辑组件的光标定位和选区逻辑。
+[Notepad++ 的默认样式](https://github.com/notepad-plus-plus/npp-usermanual/blob/master/content/docs/preferences.md#style-configurator)为不同语言提供基础字体，[Sublime Text 的字体设置](https://www.sublimetext.com/docs/font.html)允许指定编辑字体。[VS Code 的字体测量实现](https://github.com/microsoft/vscode/blob/main/src/vs/editor/browser/config/fontMeasurements.ts)分别测量半角、全角、空格和数字。Nopad 在创建编辑区时用 GPUI 的 `layout_width` 检查常用中英文字符。所有语言共用选中的正文字体，主题和菜单字体独立。使用字体本身的排版结果，保留编辑组件的光标定位和选区逻辑。
 
 ## 大文件与性能复测
 
 - `Buffer::new` 在打开或重读时按 `document.text.len()` 判断。`LARGE_FILE_BYTES` 为 2 MiB。`large_file_wrap` 为 `None` 时读取普通标签共享的 `appearance.soft_wrap`，为 `Some` 时由本标签维护。`Editor::set_word_wrap` 统一处理各入口。编辑、切换标签和保存不重新分类。
 - `cargo test --locked editor::tests::large_files` 运行[大文件窗口用例](../tests/ui/large_files.rs)。同时核对实际显示行数、普通标签偏好、阈值前后、文件尾修改、BOM 与换行、混合换行只读及中英文窄窗底栏。
-- 用 `python3 scripts/performance_samples.py ../nodepad-samples` 在新目录生成[五份样本](../scripts/performance_samples.py)，约占 34 MiB，全部为 UTF-8、LF。目标已存在时会停止。样本不加入发布包。
+- 用 `python3 scripts/performance_samples.py ../nopad-samples` 在新目录生成[五份样本](../scripts/performance_samples.py)，约占 34 MiB，全部为 UTF-8、LF。目标已存在时会停止。样本不加入发布包。
 - 分别用两个版本的解压程序打开同一份样本。使用相同的桌面、窗口大小和字体，把普通文件的自动换行设为开启。测量启动到首次编辑、连续翻页、文末输入和峰值内存。每次编辑后撤销并核对修改标记，退出后再启动。样本规格与取值方法见[性能对照](plans/2026-12-18-大文件与性能优化.md#发布程序对照)。Windows 实机另记重启后的首次启动、十次重复启动中位数、机器配置和缩放。
 - 测试折行切换时打开 `long.txt`，点击底栏后等待重新排版。确认左侧行号疏密变化、标题没有星号、磁盘字节未变。关闭再打开应恢复不折行。检查 `small.cpp` 仍按普通文件的偏好显示。
 
@@ -177,14 +179,14 @@ Windows 目标自动化测试用 Wine 9 运行。窗口检查用 Xvfb 和 Wine 1
 - `cargo test --locked editor::tests::prompts` 验证[提示操作](../tests/ui/prompts.rs)。已有用例使用 GPUI 的模拟对话框。新用例还显式安装 [Linux 提示视图](../src/editor/prompt.rs)，检查焦点、键盘、按钮、滚动与磁盘内容。正式程序只在 Linux 注册该视图。关闭、重读、冲突及错误共用原有的 `window.prompt` 返回索引，取消优先识别 `PromptButton::Cancel`。
 - Windows 的打开、首次保存和另存为通过系统文件对话框完成。Windows 的确认提示保留原生实现。用独立 Wine 虚拟桌面发送按键前先确认警告窗口获得焦点。
 - Linux 打开对话框、首次保存和另存为需要桌面文件选择服务。此次在 Ubuntu 24.04 上用会话 D-Bus、`xdg-desktop-portal` 和 `xdg-desktop-portal-gtk` 验证。X11 使用 Xvfb 和 Openbox，Wayland 使用无头 Sway 并禁用 Xwayland。检查时用临时目录保存，分别比对原件和副本的字节。具体覆盖范围见[工作日志](WORK_LOG.md#2026-12-16--020-linux-原生版验证)。
-- 本地按版本放到 `releases/<版本号>/`，保存独立的 `nodepad.exe`、Windows 试用 ZIP、Linux 试用 tar.gz 和 Git 源码归档。项目的 `.gitignore` 已排除 `/target/` 和 `/releases/`，克隆后按同一目录组织试用包即可。打包时核对版本号与 `Cargo.toml` 一致，并对比解压后程序与构建产物。
+- 本地按版本放到 `releases/<版本号>/`，保存独立的 `nopad.exe`、Windows 试用 ZIP、Linux 试用 tar.gz 和 Git 源码归档。项目的 `.gitignore` 已排除 `/target/` 和 `/releases/`，克隆后按同一目录组织试用包即可。打包时核对版本号与 `Cargo.toml` 一致，并对比解压后程序与构建产物。
 
 ### 程序图标
 
-[程序图标](../assets/nodepad.svg)沿用[标题栏纸飞机](../src/nodepad.svg)。改图后从 SVG 分别导出 16、20、24、32、40、48、64、128、256 像素的透明 RGBA PNG，打包为[多尺寸 ICO](../assets/nodepad.ico)，将同一份 128 像素 PNG 保存为 [nodepad.png](../assets/nodepad.png)。这些产物随源码提交，普通构建无需图像工具。
+[程序图标](../assets/nopad.svg)沿用[标题栏纸飞机](../src/nopad.svg)。改图后从 SVG 分别导出 16、20、24、32、40、48、64、128、256 像素的透明 RGBA PNG，打包为[多尺寸 ICO](../assets/nopad.ico)，将同一份 128 像素 PNG 保存为 [nopad.png](../assets/nopad.png)。这些产物随源码提交，普通构建无需图像工具。
 
-- Windows 的 [build.rs](../build.rs) 按目标系统编译[资源文件](../assets/nodepad.rc)。GPUI 按编号 1 加载图标组。运行 `llvm-readobj --coff-resources nodepad.exe`，核对 GROUP_ICON 1、九个 ICON 和原有 MANIFEST。用 `cargo test --locked windows_can_load_the_gpui_window_icon` 在 Windows 目标检查实际加载。
-- Linux 用 `cargo test --locked linux_window_has_an_offline_icon_and_desktop_id` 检查窗口选项。在 X11 用 `xprop WM_CLASS _NET_WM_ICON` 核对窗口。Wayland 依靠应用 ID `nodepad` 匹配[桌面文件](../assets/nodepad.desktop)，见[安装说明](usage.md#linux-试用注意事项)。
+- Windows 的 [build.rs](../build.rs) 按目标系统编译[资源文件](../assets/nopad.rc)。GPUI 按编号 1 加载图标组。运行 `llvm-readobj --coff-resources nopad.exe`，核对 GROUP_ICON 1、九个 ICON 和原有 MANIFEST。用 `cargo test --locked windows_can_load_the_gpui_window_icon` 在 Windows 目标检查实际加载。
+- Linux 用 `cargo test --locked linux_window_has_an_offline_icon_and_desktop_id` 检查窗口选项。在 X11 用 `xprop WM_CLASS _NET_WM_ICON` 核对窗口。Wayland 依靠应用 ID `nopad` 匹配[桌面文件](../assets/nopad.desktop)，见[安装说明](usage.md#linux-试用注意事项)。
 - 打包时检查两端程序均包含 128 像素 PNG 的原始字节，可拦截没有图标的同版本旧程序。仍需单独核对 Windows 资源组及原生桌面显示。
 
 ### 生成试用包
@@ -198,16 +200,16 @@ python3 -B -m unittest -v scripts.test_package scripts.test_performance_samples
 python3 -B scripts/package.py
 ```
 
-脚本从 Cargo.toml 读取版本，检查 ELF、PE 文件标记和帮助菜单中的版本字符串。输出到 `releases/<版本号>/`，已有目录会被拒绝。版本检查不能区分同版本的不同提交，打包前需从待交付提交重新构建。按上文独立检查 PE 架构、导入表和着色器。
+脚本从 Cargo.toml 读取版本，检查 ELF、PE 文件标记和帮助菜单中的版本字符串。输出到 `releases/<版本号>/`，已有目录会被拒绝。请保留旧 Nodepad 候选包，验证同版本更名包时使用没有该版本目录的独立构建工作树。版本检查不能区分同版本的不同提交，打包前需从待交付提交重新构建。按上文独立检查 PE 架构、导入表和着色器。
 
-两端均包含[使用说明模板](../scripts/使用说明.txt)生成的说明和十一份示例。0.8.0 增加四份编码样本，由 Python 编码器生成，打包单测对照固定字节。打包后核对 [main.cpp](examples/main.cpp)、[对齐样本](examples/alignment.txt)、[字体配置](examples/nodepad-font.txt)和[中文路径样本](examples/周五%20待办.txt)为 UTF-8 BOM 和 CRLF。[hello.py](examples/hello.py)、[settings.json](examples/settings.json) 与 [Lilac.json](examples/Lilac.json) 使用无 BOM 的 UTF-8 和 LF。解压后比对程序字节与执行权限，再按[集中验收清单](plans/2026-12-18-试用包与集中验收.md)验证。
+两端均包含[使用说明模板](../scripts/使用说明.txt)生成的说明和十一份示例。0.8.0 增加四份编码样本，由 Python 编码器生成，打包单测对照固定字节。打包后核对 [main.cpp](examples/main.cpp)、[对齐样本](examples/alignment.txt)、[字体配置](examples/nopad-font.txt)和[中文路径样本](examples/周五%20待办.txt)为 UTF-8 BOM 和 CRLF。[hello.py](examples/hello.py)、[settings.json](examples/settings.json) 与 [Lilac.json](examples/Lilac.json) 使用无 BOM 的 UTF-8 和 LF。解压后比对程序字节与执行权限，再按[集中验收清单](plans/2026-12-18-试用包与集中验收.md)验证。
 
-源码包单独从已提交的 Git 版本生成。例如 1.0.0-rc.1 使用 `git archive --format=zip --prefix=nodepad/ -o releases/1.0.0-rc.1/Nodepad-1.0.0-rc.1-source.zip HEAD`。核对 ZIP 注释里的提交号、文件清单和内容，排除本地规则、协作记录、构建缓存及试用包。
+源码包单独从已提交的 Git 版本生成。例如 1.0.0-rc.1 使用 `git archive --format=zip --prefix=nopad/ -o releases/1.0.0-rc.1/Nopad-1.0.0-rc.1-source.zip HEAD`。核对 ZIP 注释里的提交号、文件清单和内容，排除本地规则、协作记录、构建缓存及试用包。
 
 打包脚本在版本目录生成 `SHA256SUMS`，包含两份二进制包和独立的 Windows 程序。核对源码归档后，在该目录执行以下命令补入源码校验值并检查四项。第一条命令只需执行一次。
 
 ```sh
-sha256sum Nodepad-1.0.0-rc.1-source.zip >> SHA256SUMS
+sha256sum Nopad-1.0.0-rc.1-source.zip >> SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
 
@@ -223,7 +225,7 @@ sha256sum -c SHA256SUMS
 - `src/editor/save.rs` 处理保存快照、排队、另存路径冲突和保存后的关闭。`src/editor/external.rs` 处理外部变化、重新加载和保存冲突。
 - `src/recent.rs` 用 `dirs::data_local_dir()` 定位用户数据目录，以 JSON 路径数组存储最近记录。位置和清空操作见[使用说明](usage.md#打开和切换文件)。
 - `src/editor/lines.rs` 在正文获得焦点时处理行命令。按 UTF-8 字节偏移计算选区和相邻行，调用 GPUI 输入接口前转换为 UTF-16 偏移。将受影响的区域一次替换，保留撤销前的选区。行注释符号由 `src/language.rs` 按当前语法提供。
-- `src/settings.rs` 用 Serde 读写本地数据目录下的 `Nodepad/editor.json`。保留 `auto_close` 和 `indent_guides`，新增 `appearance`，包含 `theme`、`palette`、可选的 `scheme`、`font`、`font_size`、`tab_width`、`soft_wrap`、`show_spaces` 和 `show_endings`。宽度 0 表示按语法选择。外观段格式错误时单独恢复默认值。保存时保留有效 JSON 对象中的其他顶层字段。编辑设置与界面语言共用临时文件替换逻辑。创建、重新加载及切换语法时按 `Language::is_code` 应用 GPUI 补全和参考线设置。
+- `src/settings.rs` 用 Serde 读写本地数据目录下的 `Nopad/editor.json`。保留 `auto_close` 和 `indent_guides`，新增 `appearance`，包含 `theme`、`palette`、可选的 `scheme`、`font`、`font_size`、`tab_width`、`soft_wrap`、`show_spaces` 和 `show_endings`。宽度 0 表示按语法选择。外观段格式错误时单独恢复默认值。保存时保留有效 JSON 对象中的其他顶层字段。编辑设置与界面语言共用临时文件替换逻辑。创建、重新加载及切换语法时按 `Language::is_code` 应用 GPUI 补全和参考线设置。
 - `src/editor/themes.rs` 将颜色应用到窗口、代码语法和标记。内置和自定义文件处理见[主题文件格式](#主题文件格式)。
 - `src/editor/appearance.rs` 管理跨标签显示设置。仅在系统模式响应系统外观通知。捕获正文内的 Ctrl 滚轮事件，避免缩放同时滚动。面板位于 `src/editor/appearance/panel.rs`，行尾绘制位于 `src/editor/appearance/endings.rs`，根据可见正文的物理行末坐标绘制折回箭头，跳过折叠区域。
 - `src/editor/multi.rs` 用 `unicode-ident` 的 XID_Continue 判断标识符边界。按 UTF-8 字节从 Rope 逐字扫描，复用 GPUI 多选区与撤销机制。独立的范围标记随编辑失效，避免修改查找会话。自动高亮限制文档大小和标记数量，主动选择超过 1,000 项时保留原选区，防止只改掉一部分匹配。
