@@ -383,3 +383,7 @@ Windows x64 MSVC 目标在 Wine 9 的 GPUI 模拟窗口中使用 English、紧�
 用户反馈程序没有图标。查看 1.0.0-rc.1（`d6649c9`）的 `nodepad.exe`，在 Ubuntu 上运行 `llvm-readobj --coff-resources` 只看到 MANIFEST。纸飞机只在编辑器标题栏绘制。预期资源管理器、任务栏和切换窗口时也能辨认 Nodepad。
 
 已将九种尺寸的纸飞机嵌入 Windows 图标组 1，并为 Linux 补充窗口图标和桌面入口。相同命令核对解压后的 EXE，九个 ICON、GROUP_ICON 1、MANIFEST 均存在。Wine 窗口和 Linux X11 窗口的图标与对应尺寸的源图逐像素一致。见[复测记录](WORK_LOG.md#2026-12-19--程序图标)。待 Windows 实机复测资源管理器、任务栏、Alt+Tab 和高缩放显示。
+
+## 2026-12-23 · rc.2 Wine 窗口检查
+
+**待确认** · Ubuntu 24.04 x86_64、Xvfb、`b3d0678`。解压 Windows ZIP，在独立前缀运行 `wine nopad.exe main.cpp`，预期显示示例正文。Wine 9 缺少 icuuc.dll。Wine 12.0-rc2 能载入 ICU，安装 DejaVu、Noto 并在前缀中加入字体后仍在 GPUI 匹配 Consolas 及回退字体时退出。未恢复[旧环境的额外组件](development.md#交叉构建与试用包验证)。未确认 Windows 原生环境有同样现象，待原生复测。

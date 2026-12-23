@@ -473,3 +473,9 @@
 - 基于 `main` 的 `d9ddff6` 更新 Cargo 版本、锁文件和示例路径，沿用更名后的编辑器功能。只准备本地包，不上传。旧版 rc.1 的四项 SHA-256 校验通过。
 - Ubuntu 24.04 x86_64、Rust 1.100.1，rc.2 工作区的格式检查、Clippy 全目标检查、Rust 测试（含 GPUI 模拟窗口，221 通过，0 忽略）和 Python 打包与样本测试（6 通过）均通过。
 - 重新准备 LLVM 18、MSVC 14.44、Windows SDK 10.0.26100 交叉构建环境。使用 Wine 和 SDK 的 fxc 编译锁定源码中的 16 份着色器。Windows 原生桌面待验收。
+
+## 2026-12-23 · rc.2 打包验证
+
+- 本地提交 `b3d0678`，在 `releases/1.0.0-rc.2/` 生成独立 EXE、Windows ZIP、Linux tar.gz、源码 ZIP 和 SHA256SUMS。四项校验通过，旧 rc.1 四项复核通过。源码归档注释和 139 个文件逐项核对通过，无本地规则、任务、包或缓存。没有推送或发布。
+- 两个发布构建通过，解压后的程序与构建产物一致。Windows 为 AMD64 GUI，9 个图标、图标组 1、清单及 16 份着色器均已核对，无动态 VC++ 运行库依赖。链接器报告 MSVC 库缺少调试符号 PDB。Linux x86_64 解压后可执行，在 Xvfb 打开 main.cpp，窗口标题为 main.cpp — Nopad。
+- Windows MSVC 目标在 Wine 9 运行 221 项测试，全部通过，无忽略。解压版图形窗口在 Wine 9 和 Wine 12.0-rc2 均未通过，见[兼容环境记录](issues.md#2026-12-23--rc2-wine-窗口检查)。未执行 Windows 原生桌面验收。Windows 程序未签名。
