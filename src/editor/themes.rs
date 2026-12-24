@@ -3,6 +3,7 @@ use super::*;
 use crate::settings::{Appearance, ColorMode, Palette};
 use gpui_kit::{
     Global, Hsla, PathPromptOptions,
+    base::input::CursorBlink,
     component::{
         Theme, ThemeMode,
         highlighter::ThemeStyle,
@@ -10,7 +11,7 @@ use gpui_kit::{
     },
 };
 use serde::{Deserialize, Serialize};
-use std::{io, sync::Arc};
+use std::{io, sync::Arc, time::Duration};
 
 mod library;
 use library::ThemeFile;
@@ -149,7 +150,12 @@ impl Library {
             .with_palette(view.palette)
             .colors(mode.is_dark());
         Theme::change(mode, Some(window), cx);
-        Theme::update(cx, |theme| colors.apply(theme));
+        Theme::update(cx, |theme| {
+            colors.apply(theme);
+            // Stop waking the editor for caret repaints after input goes idle.
+            theme.cursor_blink = CursorBlink::blinking(Duration::from_millis(530))
+                .with_idle_timeout(Duration::from_secs(10));
+        });
         cx.set_global(colors);
     }
 }

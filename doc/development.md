@@ -115,7 +115,7 @@ Windows 目标自动化测试用 Wine 9 运行。窗口检查用 Xvfb 和 Wine 1
 
 ## 窗口测试
 
-[窗口用例](../tests/ui/mod.rs)从 `src/editor.rs` 的 `#[cfg(test)]` 入口加载，可以读取当前标签和选区。新增用例在 `tests/ui/` 下按功能分组，在 `mod.rs` 注册模块即可。基础单元测试保留在对应的源码模块。
+[窗口用例](../tests/ui/mod.rs)从 `src/editor.rs` 的 `#[cfg(test)]` 入口加载，可以读取当前标签和选区。原有用例保留在 `tests/ui/`。新增用例在 `src/editor/tests/` 按功能分组，由 [tests.rs](../src/editor/tests.rs) 注册，复用原有的窗口和输入工具。基础单元测试保留在对应的源码模块。
 
 - `cargo test --locked editor::tests::` 运行所有窗口测试。若要排查执行顺序的影响，在末尾加 `-- --test-threads=1`。
 - `cargo test --locked editor::tests::search::` 只运行查找与替换用例。将 `search` 换成 `menus`、`buttons`、`focus`、`layout` 或 `tabs`，可分别检查文件菜单、保存和冲突按钮、焦点、窗口布局或标签操作。
@@ -148,6 +148,14 @@ Windows 目标自动化测试用 Wine 9 运行。窗口检查用 Xvfb 和 Wine 1
 [Notepad++ 的默认样式](https://github.com/notepad-plus-plus/npp-usermanual/blob/master/content/docs/preferences.md#style-configurator)为不同语言提供基础字体，[Sublime Text 的字体设置](https://www.sublimetext.com/docs/font.html)允许指定编辑字体。[VS Code 的字体测量实现](https://github.com/microsoft/vscode/blob/main/src/vs/editor/browser/config/fontMeasurements.ts)分别测量半角、全角、空格和数字。Nopad 在创建编辑区时用 GPUI 的 `layout_width` 检查常用中英文字符。所有语言共用选中的正文字体，主题和菜单字体独立。使用字体本身的排版结果，保留编辑组件的光标定位和选区逻辑。
 
 ## 大文件与性能复测
+
+### 闲置光标
+
+[主题应用](../src/editor/themes.rs)通过组件层的 `Theme::update` 将光标策略同步给输入控件。运行 `cargo test --locked editor::tests::performance::caret` 检查[闲置通知、输入恢复与主题切换](../src/editor/tests/caret.rs)。
+
+实测时用相同的窗口大小和渲染环境，分别打开空白文档和下方的 big.cpp。确保编辑区聚焦，静置 11 秒后测 5 秒进程 CPU 时间增量，除以采样时长，以单核 100% 计。检查光标持续可见，输入后观察闪烁恢复并再次停止。失焦对照需显式聚焦另一个窗口并核对焦点。
+
+### 大文件
 
 - `Buffer::new` 在打开或重读时按 `document.text.len()` 判断。`LARGE_FILE_BYTES` 为 2 MiB。`large_file_wrap` 为 `None` 时读取普通标签共享的 `appearance.soft_wrap`，为 `Some` 时由本标签维护。`Editor::set_word_wrap` 统一处理各入口。编辑、切换标签和保存不重新分类。
 - `cargo test --locked editor::tests::large_files` 运行[大文件窗口用例](../tests/ui/large_files.rs)。同时核对实际显示行数、普通标签偏好、阈值前后、文件尾修改、BOM 与换行、混合换行只读及中英文窄窗底栏。

@@ -21,6 +21,8 @@ mod menus;
 mod multi;
 mod navigation;
 mod pairs;
+#[path = "../../src/editor/tests.rs"]
+mod performance;
 mod prompts;
 mod save;
 mod search;
