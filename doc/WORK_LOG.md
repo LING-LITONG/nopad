@@ -656,3 +656,19 @@ Ubuntu 24.04.5、Xvfb 1200×840、llvmpipe 软件渲染、1040×680 客户区。
 - Winc 超过 [16 MiB 阈值](https://github.com/DEEIX-AI/Winc/blob/v0.3.1030/crates/winc-search/src/file.rs#L13-L17)后切到[磁盘按需读取](https://github.com/DEEIX-AI/Winc/blob/v0.3.1030/crates/winc-editor/src/document/large.rs#L1-L7)。普通 UTF-8 [直接从读取器构建 Rope](https://github.com/DEEIX-AI/Winc/blob/v0.3.1030/crates/winc-editor/src/document/disk.rs#L1360-L1388)。磁盘读取、系统页缓存与编辑后的增量存储有额外成本，不能由进程 RSS 推算全系统消耗。
 - 单独追踪 Nopad 打开同一 100 MiB 样本，匹配完整画面后 12.25 秒，按存活请求区间与驻留页的交集估算。载入原文路径 100.00 MiB，RopeBuilder 111.38 MiB，显示映射 LineItem 树 75.15 MiB，三个互斥分组共 286.54 MiB。快照属于独立插桩进程，不能视作逐项可回收空间。见[大文件常驻成本](issues.md#2026-12-28--大文件原文和逐行显示索引常驻)。
 - 实验包 `nopad-winc-memory.zip` 已复核 24 份进程快照、截图文件、分组和堆追踪汇总。仅记录测量，未改产品。未对照滚动、编辑、保存、Windows、Wine、macOS 或硬件加速桌面，未运行产品测试套件。
+
+## 2026-12-28 · GPUI 在 X11 上直接使用 CPU 绘制
+
+- `perf/memory-flame` 的 `c358a30` 上续测。原版是字体优化后的 `072c6fd` Release，与 Winc 对照使用同一程序。原型从该版本导出到临时目录。Ubuntu 24.04.5、Rust 1.100.1、Xvfb 1200×840、客户区 1040×680、中文默认主题，无硬件图形设备。
+- 锁定 GPUI 0.3.0，`gpui-kit → gpui_platform → gpui_platform_linux`。[X11](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_platform_linux/src/linux/x11/window.rs#L763-L786) 和 [Wayland](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_platform_linux/src/linux/wayland/window.rs#L598) 创建 WgpuRenderer。[默认后端](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_renderer_wgpu/src/wgpu_context.rs#L491-L499)为 Vulkan 和 GL。软件 Vulkan 仍需加载驱动、执行着色器。Windows 使用单独的 D3D11 实现。
+- 参考 [Winc 使用的 CPUI](https://docs.rs/cpui-render/0.4.3/cpui_render/) 的绘制思路，原型保留 GPUI 场景、裁剪、字形光栅化与原字体回退，另写内存字形缓存和 CPU 合成器，用 X11 PutImage 分块提交整帧。临时改了 Linux 平台的 X11 窗口实现，并给渐变背景参数增加只读方法。Wayland 依赖仍会编译。最初遗漏标题栏渐变，子像素通道顺序和图标采样也与原版不同，补齐后重新测量。
+- 启动零字节文本，窗口聚焦后 1.7–8.7 秒测光标闪烁，11.9–16.9 秒测停闪，约 16.9 秒取内存和截图。随后每秒按 20 次 a 键，持续 6 秒，再按 Ctrl+S。进程和偏好独立，交错运行三轮，六次保存均为预期的 120 字节。表中为各项中位数，内存单位 MiB，进程 CPU 以一个逻辑核为 100%。5 秒空闲窗口的 CPU 读数粒度约为 0.2 个百分点。
+
+| 版本 | RSS | PSS | USS | 线程 | 闪烁 CPU | 停闪 CPU | 输入 CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| WGPU 软件渲染 | 215.96 | 163.93 | 144.56 | 96 | 10.57% | 0.60% | 114.33% |
+| CPU 直接绘制 | 48.83 | 46.42 | 46.19 | 27 | 3.29% | 0.40% | 33.00% |
+
+- RSS 减少 167.13 MiB，约 77.4%。原版图形库约 94.97 MiB，memfd 映射 16.50 MiB，原型均未观察到。堆、匿名映射和栈合计 55.75 → 8.66 MiB。原型仍有可执行文件约 29.49 MiB、字体与缓存约 7.21 MiB。各项分别取中位数，和总量可能略有差异。输入时 Xvfb 另占 6.17% 和 4.83%。未测输入延迟或实际帧率。
+- 另测无参数新建页一对，RSS 217.41 → 49.60 MiB。短中文混排一对为 216.69 → 49.26 MiB。混排正文区有 2281 个像素不同，单通道最大绝对差 1（0–255）。全窗有 7 个像素差值大于 2，集中在标签页上方圆角，最大差 88。仅验证该环境及样本，未达到逐像素一致。
+- `nopad-gpui-cpu.zip` 保存原型、构建脚本、10 份进程快照及 16 张截图。重新从基准导出后对比构建输入一致，解压后重算统计和图像差异一致。原型编译有两处未用的 GPU 窗口代码警告。尚未覆盖任意渐变、阴影、路径、彩色图像、透明窗口和部分变换，未实现局部重绘或自动回退。没有改产品、运行产品全套测试或验证滚动、中文输入法、硬件桌面、Wayland、Windows 和 Wine。详见[后端问题](issues.md#2026-12-28--linux-空白窗口初始化未选用的图形后端)。
