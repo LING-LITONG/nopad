@@ -45,6 +45,15 @@ cargo check --locked --all-targets --target x86_64-pc-windows-msvc
 
 这项检查不会生成 Windows 可执行文件。Windows 发布版还需要编译 Direct3D 着色器并链接程序。
 
+## Linux 中文标点回退
+
+GPUI 的 Linux 渲染器通过 cosmic-text 选择字体。当前接口没有提供在末轮搜索中预查候选字形的回调。本分支在 [Cargo.toml](../Cargo.toml) 中使用本地补丁，构建源码包时须保留 [vendor/cosmic-text](../vendor/cosmic-text) 和其中的许可文件。没有随程序增加字体文件。
+
+- `c0a4b0a` 保留 crates.io 的 `cosmic-text 0.19.0` 原始 `src/`、两份许可和 `Cargo.toml.orig` 中的库配置。原始包的 SHA-256 为 `be17b688510d934ce13f48a2beba700e11583e281e0fda99c22bb256a14eda73`。用 `git diff c0a4b0a 3432ba7 -- vendor/cosmic-text` 查看修订。
+- [排版器](../vendor/cosmic-text/src/shape.rs)先按原流程处理文本。对于从左向右的片段，若仅缺一个独立标点且属于 `，。、；：！？` 这七种，才传递提示。[末轮回退](../vendor/cosmic-text/src/font/fallback/mod.rs)沿用候选顺序。[字体系统](../vendor/cosmic-text/src/font/system.rs)按字体文件中的实际字体索引临时读取字符映射表，按字体 ID 和字符缓存确定的结果，获取可写字体库时清空。查表失败、符号字体、带变体选择符的标点和多处缺字继续原有排版。
+- 升级 GPUI 或 cosmic-text 时用 `cargo tree --locked -i cosmic-text` 核对渲染器使用的实际版本和路径。若上游已解决，移除路径覆盖和本地源码后复测。运行 `cargo test --locked --test font_fallback` 验证候选顺序、按需映射、缺字、增补字体和变体序列。项目格式检查以外，另对改动过的依赖文件运行 `rustfmt --edition 2021 --config skip_children=true --check`。
+- 用相同字体、窗口尺寸和渲染驱动分别启动优化前后的 Release 程序。对照光标亮灭两态的整窗及状态栏像素，移动到中文文档末尾编辑保存，核对保存内容和 `/proc/<pid>/smaps` 中的字体文件驻留。还要限制候选字体，检查找不到常用中文字体时的回退。见[本次记录](WORK_LOG.md#2026-12-28--linux-中文标点回退优化)。
+
 ## 交叉构建与试用包验证
 
 2026-12-16 在 Ubuntu 上使用 Rust 1.100.1、LLVM 18、Windows SDK 10.0.26100.3916 和 MSVC 14.44.35207 的 x64 库。准备好上面的 Rust 目标后，还需要以下输入。
