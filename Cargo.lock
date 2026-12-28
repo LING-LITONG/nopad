@@ -1238,8 +1238,6 @@ dependencies = [
 [[package]]
 name = "cosmic-text"
 version = "0.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be17b688510d934ce13f48a2beba700e11583e281e0fda99c22bb256a14eda73"
 dependencies = [
  "bitflags 2.13.2",
  "fontdb 0.23.0",
@@ -4486,6 +4484,7 @@ dependencies = [
 name = "nopad"
 version = "1.0.0-rc.2"
 dependencies = [
+ "cosmic-text",
  "dirs 6.0.0",
  "embed-resource",
  "encoding_rs",

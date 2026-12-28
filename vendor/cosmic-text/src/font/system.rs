@@ -136,6 +136,9 @@ pub struct FontSystem {
     /// The underlying font database.
     db: fontdb::Database,
 
+    #[cfg(target_os = "linux")]
+    punctuation_coverage: HashMap<(fontdb::ID, char), bool>,
+
     /// Cache for loaded fonts from the database.
     font_cache: HashMap<(fontdb::ID, fontdb::Weight), Option<Arc<Font>>>,
 
@@ -260,6 +263,8 @@ impl FontSystem {
             db,
             monospace_font_ids,
             per_script_monospace_font_ids,
+            #[cfg(target_os = "linux")]
+            punctuation_coverage: HashMap::default(),
             font_cache: HashMap::default(),
             font_matches_cache: HashMap::default(),
             font_codepoint_support_info_cache: HashMap::default(),
@@ -290,12 +295,37 @@ impl FontSystem {
     /// Get a mutable reference to the database.
     pub fn db_mut(&mut self) -> &mut fontdb::Database {
         self.font_matches_cache.clear();
+        #[cfg(target_os = "linux")]
+        self.punctuation_coverage.clear();
         &mut self.db
     }
 
     /// Consume this [`FontSystem`] and return the locale and database.
     pub fn into_locale_and_db(self) -> (String, fontdb::Database) {
         (self.locale, self.db)
+    }
+
+    // Unlike get_font, with_face_data does not permanently map the file. Cache
+    // only definite answers for the small set of punctuation handled by shape_run.
+    #[cfg(target_os = "linux")]
+    pub(super) fn may_cover_punctuation(&mut self, id: fontdb::ID, ch: char) -> bool {
+        if let Some(&covered) = self.punctuation_coverage.get(&(id, ch)) {
+            return covered;
+        }
+        let covered = self.db.with_face_data(id, |data, index| {
+            let face = skrifa::FontRef::from_index(data, index).ok()?;
+            let cmap = face.charmap();
+            if !cmap.has_map() || cmap.is_symbol() {
+                return None;
+            }
+            Some(cmap.map(ch).is_some())
+        });
+        let Some(Some(covered)) = covered else {
+            // Let the shaper handle unreadable, unsupported and symbol fonts.
+            return true;
+        };
+        self.punctuation_coverage.insert((id, ch), covered);
+        covered
     }
 
     /// Get a font by its ID and weight.

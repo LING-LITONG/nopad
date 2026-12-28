@@ -191,6 +191,8 @@ pub struct FontFallbackIter<'a> {
     word: &'a str,
     script_i: (usize, usize),
     common_i: usize,
+    #[cfg(target_os = "linux")]
+    pub(crate) missing_punctuation: Option<char>,
     other_i: usize,
     end: bool,
     ideal_weight: fontdb::Weight,
@@ -218,6 +220,8 @@ impl<'a> FontFallbackIter<'a> {
             word,
             script_i: (0, 0),
             common_i: 0,
+            #[cfg(target_os = "linux")]
+            missing_punctuation: None,
             other_i: 0,
             end: false,
             ideal_weight,
@@ -470,6 +474,12 @@ impl<'a> FontFallbackIter<'a> {
         while self.other_i < self.font_match_keys.len() {
             let id = self.font_match_keys[self.other_i].id;
             self.other_i += 1;
+            #[cfg(target_os = "linux")]
+            if let Some(ch) = self.missing_punctuation {
+                if !self.font_system.may_cover_punctuation(id, ch) {
+                    continue;
+                }
+            }
             if forbidden_families
                 .iter()
                 .all(|family_name| !self.face_contains_family(id, family_name))

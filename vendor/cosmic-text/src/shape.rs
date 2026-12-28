@@ -323,6 +323,23 @@ fn shape_run(
         )
     };
 
+    // Only filter last-resort candidates for a single missing, standalone
+    // punctuation mark. Keep variation sequences and complex clusters intact.
+    #[cfg(target_os = "linux")]
+    if !span_rtl {
+        if let [start] = missing.as_slice() {
+            let cluster = line
+                .get(*start..end_run)
+                .and_then(|s| s.graphemes(true).next());
+            font_iter.missing_punctuation = match cluster {
+                Some(s @ ("，" | "。" | "、" | "；" | "：" | "！" | "？")) => {
+                    s.chars().next()
+                }
+                _ => None,
+            };
+        }
+    }
+
     //TODO: improve performance!
     while !missing.is_empty() {
         let Some(font) = font_iter.next() else {
