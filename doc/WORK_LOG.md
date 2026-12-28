@@ -638,3 +638,21 @@ Ubuntu 24.04.5、Xvfb 1200×840、llvmpipe 软件渲染、1040×680 客户区。
 - 探针使首次匹配帧时间中位数从 1.30 增至 13.74 秒，RSS 从 215.19 增至 229.45 MiB。首次试跑按 X11 映射时刻计时，探针版还没有完成绘制。改用像素对齐并串行重测，初测不计入报告。带追踪结果仅用来定位调用栈，整进程收益均取未加载分配探针的对照。
 
 实验包 `nopad-memory-flames.zip` 保存 4 张 SVG、折叠栈、符号数据、36 个快照摘要与复测脚本。解压复核字节总数、分组、像素和折叠栈重建均通过。浏览器实测四种口径、搜索和下钻，检查 320、736、1024 像素宽度。分支只改文档，未运行产品测试套件、GPUI 模拟窗口、Wine、Windows 原生、Wayland 和硬件加速桌面验证。
+
+## 2026-12-28 · Winc 与 Nopad 同机内存对照
+
+- 在 `perf/memory-flame` 的 `6bcedc9` 上续测。Nopad 沿用字体优化后的 `072c6fd` Release，程序校验和与火焰图基准一致。Winc 使用 [v0.3.1030 官方 Linux x64 deb](https://github.com/DEEIX-AI/Winc/releases/tag/v0.3.1030)，按 GitHub 提供的 SHA-256 校验并在临时目录解压。另尝试构建 Winc 开发提交 `7f95c46`，构建会话以 143 退出，未采用开发版作对照。Winc 首次无参数启动显示设置页，已排除。
+- [官方说明](https://github.com/DEEIX-AI/Winc/blob/v0.3.1030/README.zh-CN.md#概述)列出 macOS 打开 100 MB 文件时为 35 MB。[基准实现](https://github.com/DEEIX-AI/Winc/blob/v0.3.1030/xtask/src/bench.rs#L328-L383)按 footprint 取三次采样中间值，RSS 另列。这里独立测 Linux 进程指标，没有将 macOS 数字换算成 RSS。
+- Ubuntu 24.04.5、独立 Xvfb 1200×840、中文界面、默认主题和字体。窗口显示后移至同一位置、统一为 1040×680 客户区并聚焦。独立进程和偏好目录，不设置应用基准模式。按 Winc [样本生成器](https://github.com/DEEIX-AI/Winc/blob/v0.3.1030/xtask/src/samples.rs#L184-L195)重复同一行 UTF-8 纯文本至相应大小，100 MiB 样本为 104857650 字节、699051 行。约 6 秒时读取 smaps，核对首屏截图。以下为每场景三次中位数，单位 MiB。另一次 Nopad 测量批次中断后保留完整轮次，仅补测缺失项。部分测量期间有后台编译。
+
+| 本地文件 | Winc RSS | Nopad RSS | Winc USS | Nopad USS |
+| --- | ---: | ---: | ---: | ---: |
+| 空文本 | 38.07 | 215.43 | 29.16 | 144.00 |
+| 15 MiB | 57.36 | 263.05 | 48.39 | 191.73 |
+| 17 MiB | 39.86 | 270.11 | 31.61 | 198.73 |
+| 100 MiB | 39.90 | 506.70 | 31.99 | 435.23 |
+
+- Winc 用 CPUI 直接在 CPU 上绘制。空文件 RSS 居中的样本没有映射 LLVM、Vulkan 驱动和 Gallium。Nopad 使用 WGPU 和 llvmpipe，同口径图形库占 95.08 MiB（其中 LLVM 61.86）。堆、匿名映射和栈为 55.12 与 6.09 MiB（Nopad 与 Winc）。硬件和平台会改变这些数字。
+- Winc 超过 [16 MiB 阈值](https://github.com/DEEIX-AI/Winc/blob/v0.3.1030/crates/winc-search/src/file.rs#L13-L17)后切到[磁盘按需读取](https://github.com/DEEIX-AI/Winc/blob/v0.3.1030/crates/winc-editor/src/document/large.rs#L1-L7)。普通 UTF-8 [直接从读取器构建 Rope](https://github.com/DEEIX-AI/Winc/blob/v0.3.1030/crates/winc-editor/src/document/disk.rs#L1360-L1388)。磁盘读取、系统页缓存与编辑后的增量存储有额外成本，不能由进程 RSS 推算全系统消耗。
+- 单独追踪 Nopad 打开同一 100 MiB 样本，匹配完整画面后 12.25 秒，按存活请求区间与驻留页的交集估算。载入原文路径 100.00 MiB，RopeBuilder 111.38 MiB，显示映射 LineItem 树 75.15 MiB，三个互斥分组共 286.54 MiB。快照属于独立插桩进程，不能视作逐项可回收空间。见[大文件常驻成本](issues.md#2026-12-28--大文件原文和逐行显示索引常驻)。
+- 实验包 `nopad-winc-memory.zip` 已复核 24 份进程快照、截图文件、分组和堆追踪汇总。仅记录测量，未改产品。未对照滚动、编辑、保存、Windows、Wine、macOS 或硬件加速桌面，未运行产品测试套件。
