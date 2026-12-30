@@ -2,6 +2,24 @@
 
 Cargo 项目使用 Rust 2024 版语法。当前锁文件选用 GPUI Kit 1.0.0 及其配套的 GPUI。使用 `--locked` 复现开发依赖，提交依赖变更时同步更新 `Cargo.lock`。
 
+## GitHub 标签发布
+
+[Release 工作流](../.github/workflows/release.yml)只处理新推送的、以小写 `v` 和数字开头的标签。标签必须精确等于 `v` 加该提交的 `Cargo.toml` 包版本。普通分支推送、移动和删除标签不会发布。保留手动 Windows 构建入口。
+
+1. 确认仓库已启用 Actions，允许发布任务使用 `contents: write`。限制可创建版本标签的人员，标签对应的提交会决定运行的工作流。
+2. 在准备发布的提交中同步更新 `Cargo.toml` 和 `Cargo.lock`，确认该提交包含工作流、使用说明及所有构建依赖。检查版本未被发布过。
+3. 示例命令仅适用于版本 `1.0.0-rc.2`。推送标签会触发实际发布。
+
+   ```sh
+   git tag v1.0.0-rc.2
+   git push origin v1.0.0-rc.2
+   ```
+
+4. 在 Actions → Release 查看版本检查、Windows x64 和 Ubuntu 24.04 x86_64 的测试及构建。两端都成功后，Linux 恢复执行位、运行打包测试并[生成发布包](#生成试用包)。独立发布任务复核 SHA-256，用 GitHub 自带令牌创建 Release 并自动生成说明。含预发布标识的版本（如 `-rc.2`）标为预发布，`v1.0.0` 这类标签发布为正式版。
+5. 在对应 Release 下载 `Nopad-Windows-x64.zip`、`Nopad-Linux-x86_64.tar.gz`、`nopad.exe` 和 `SHA256SUMS`，在同一目录运行 `sha256sum --check SHA256SUMS`。每个版本沿用相同文件名，建议分目录保存。
+
+遇到临时失败可在 Actions 重跑，先检查 Releases 是否已有对应版本或未完成的草稿。工作流不会覆盖已有发布。若需改代码，准备新的版本号和标签。自动构建不能替代原生桌面验收。
+
 ## Windows x64 构建
 
 以下为 Windows 原生构建流程，尚未在本项目的 Windows 环境运行。按 [GPUI Kit 安装指南](https://gpui-kit.com/zh-CN/docs/installation/)准备 Rust 稳定版 MSVC 工具链、Visual Studio 2022 的 C++ 桌面开发工具、Windows SDK 和 CMake。[GPUI 的 Windows 平台说明](https://gpui.rs/docs/platforms/windows/)列出了 Direct3D 11 和着色器编译器 `fxc.exe` 的要求。

@@ -1,0 +1,118 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  version:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    outputs:
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: check
+        name: Match tag to Cargo version
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, tomllib
+          with open("Cargo.toml", "rb") as manifest:
+              version = tomllib.load(manifest)["package"]["version"]
+          if os.environ["GITHUB_REF_NAME"] != "v" + version:
+              raise SystemExit(f"Expected tag v{version}")
+          prerelease = "-" in version.partition("+")[0]
+          print(f"prerelease={str(prerelease).lower()}")
+          PY
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            binary: nopad.exe
+          - os: ubuntu-24.04
+            binary: nopad
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config clang llvm libfontconfig-dev \
+            libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libssl-dev libzstd-dev \
+            libvulkan-dev fonts-noto-cjk
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - run: cargo +stable test --locked
+      - run: cargo +stable build --release --locked
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.binary }}
+          path: target/release/${{ matrix.binary }}
+          if-no-files-found: error
+          retention-days: 7
+
+  package:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: nopad.exe
+          path: target/x86_64-pc-windows-msvc/release
+      - uses: actions/download-artifact@v8
+        with:
+          name: nopad
+          path: target/release
+      - name: Package both builds
+        run: |
+          chmod +x target/release/nopad
+          python3 -B -m unittest scripts.test_package
+          python3 -B scripts/package.py
+          mv "releases/${GITHUB_REF_NAME#v}" dist
+          cd dist
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    needs: [version, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            --title "Nopad ${GITHUB_REF_NAME#v}" --prerelease="$PRERELEASE" \
+            Nopad-Windows-x64.zip Nopad-Linux-x86_64.tar.gz nopad.exe SHA256SUMS

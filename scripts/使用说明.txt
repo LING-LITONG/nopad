@@ -1,8 +1,8 @@
-Nopad {version}  ·  候选版
+Nopad {version}
 
 从 Nodepad 升级时，若本机没有 Nopad 数据目录，程序会沿用旧目录。自定义过 nodepad-font.txt 的用户，请把原有字体列表复制到新版 nopad-font.txt。
 
-Windows x64  解压后双击 nopad.exe，或将 main.cpp 拖到程序图标上。此试用版未经签名，Windows 原生验收待完成。
+Windows x64  解压后双击 nopad.exe，或将 main.cpp 拖到程序图标上。程序未经签名，Windows 原生验收待完成。
 Linux x86_64  在解压目录执行 ./nopad main.cpp。需要图形桌面和文件选择服务。X11 下拼音切换偶尔失败。
 Windows 程序和 Linux X11 窗口内置纸飞机图标。Linux 如需应用菜单入口，请确认桌面 PATH 包含 ~/.local/bin，在解压目录运行以下命令安装或更新当前用户的副本。
 data="${{XDG_DATA_HOME:-$HOME/.local/share}}"
@@ -16,7 +16,7 @@ To switch to English, choose 文件 → 设置… → English. Switch back via F
 保存与关闭
 按 Ctrl+W 关闭有修改的标签。核对文件路径后选择保存、放弃或取消。文件在外部改动时，先核对路径和磁盘内容。
 Linux 下按 Esc 取消，Tab 或 Shift+Tab 切换按钮，回车确认。长路径可滚动或按 PageDown / PageUp 查看。
-Windows 继续使用系统对话框。此候选版仍待原生桌面验收，建议用副本试用。
+Windows 继续使用系统对话框。建议先用文件副本试用。
 Check the path before discarding edits or overwriting an external change. On Linux, press Esc to cancel,
 Tab or Shift+Tab to move between buttons and Enter to confirm. Use PageDown and PageUp for long paths.
 
