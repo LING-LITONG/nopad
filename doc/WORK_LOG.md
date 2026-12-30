@@ -827,3 +827,10 @@ Ubuntu 24.04.5、Xvfb 1200×840、llvmpipe 软件渲染、1040×680 客户区。
 - 产品包含光标闲置十秒后常亮和 Linux 中文标点回退优化。独立光标渲染、CPU 局部重绘和 4K 分列提交仅合入研究记录。产品保持原绘制后端，未更新已打包的 rc.2。
 - Linux x86_64、Rust 1.100.1。在性能工作树对 `56e8842` 运行 `cargo fmt --check`、`cargo test --locked` 和 `cargo clippy --locked --all-targets -- -D warnings`，全部通过。另对三处修改过的 cosmic-text 源文件运行 rustfmt 检查，通过。
 - 主工作树合入后在同一提交复跑 `cargo test --locked`。两轮各通过 223 项应用与 GPUI 模拟窗口测试及 3 项字体回退测试，零失败、零忽略。包含光标闲置与输入恢复、切换主题，以及字体覆盖顺序、缺字和变体序列。集成时未复跑桌面基准、Wine 和 Windows 原生测试，真实桌面验收仍待完成。
+
+## 2026-12-30 · 标签自动发布
+
+- 在 `b32a6e7` 上完成 `96b6ddc`，本地 main 已快进合入。[发布工作流](../.github/workflows/release.yml)检查版本标签，两端原生测试和编译后统一打包，只有独立发布任务有写权限。沿用现有包名和校验文件，随包说明去掉固定的候选版称呼。保留手动 Windows 工作流。
+- Linux x86_64、Rust 1.100.1。合入前格式检查、Clippy（全部目标，警告视为错误）通过。合入前后各运行一次 cargo test --locked，均通过 223 项应用与 GPUI 模拟测试和 3 项字体测试，无忽略。actionlint 1.7.12 两次通过。
+- Python 打包测试 5 项通过。首次模拟的符号链接使脚本定位到原目录，改用临时副本后通过。使用已有 rc.2 二进制验证打包、执行位、独立 EXE 和三项 SHA-256。模拟正式版、候选版、构建元数据及错版拒绝，用本地替身核对 GitHub CLI 参数。
+- 未推送分支或标签，未实际运行 GitHub Actions、创建 Release 或重新编译两端发布程序。未测 Wine、Windows 原生及真实桌面。首次发布按[开发说明](development.md#github-标签发布)验收。
