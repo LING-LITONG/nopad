@@ -834,3 +834,14 @@ Ubuntu 24.04.5、Xvfb 1200×840、llvmpipe 软件渲染、1040×680 客户区。
 - Linux x86_64、Rust 1.100.1。合入前格式检查、Clippy（全部目标，警告视为错误）通过。合入前后各运行一次 cargo test --locked，均通过 223 项应用与 GPUI 模拟测试和 3 项字体测试，无忽略。actionlint 1.7.12 两次通过。
 - Python 打包测试 5 项通过。首次模拟的符号链接使脚本定位到原目录，改用临时副本后通过。使用已有 rc.2 二进制验证打包、执行位、独立 EXE 和三项 SHA-256。模拟正式版、候选版、构建元数据及错版拒绝，用本地替身核对 GitHub CLI 参数。
 - 未推送分支或标签，未实际运行 GitHub Actions、创建 Release 或重新编译两端发布程序。未测 Wine、Windows 原生及真实桌面。首次发布按[开发说明](development.md#github-标签发布)验收。
+
+## 2026-12-30 · GitHub 项目首页
+
+- 基于 main `eb75613` 整理[项目首页](../README.md)，复用项目图标与 Wine 截图，补充双平台试用、源码运行和贡献入口。发布入口指向版本列表，未代选项目许可证。
+- Linux 本地核对 README 的 20 处仓库内链接、图片及章节引用，版本与 Cargo.toml 一致，两个包名与本地候选包一致。仅修改文档，未验证线上下载或 GitHub 渲染，未运行 Rust、GPUI、Wine 或 Windows 桌面测试。
+
+## 2026-12-30 · MIT 许可证
+
+- 用户选定 MIT。基于 main `eb75613`，按提交作者和首年署名 2026 LING-LITONG。新增根目录 [LICENSE](../LICENSE)，同步 Cargo、首页与打包说明。第三方许可保留原样，未做全量依赖许可审计。
+- 两个平台压缩包携带 LICENSE，独立 Windows 程序嵌入 RCDATA 资源 2。Linux 本地先复现打包缺件和旧 EXE 未被拦截，再验证修复。Python 打包及样本测试 8 项通过，覆盖 CRLF。LLVM 18 编译资源并链接临时 PE 样本，核对图标、资源类型及 MIT 正文。未重新构建 Windows 应用、运行 Wine、原生桌面或更新既有发布。
+- Cargo 元数据确认 MIT。Linux 格式检查、Clippy 全目标警告视为错误、git diff --check 通过。cargo test --locked 通过 223 项应用与 GPUI 模拟测试和 3 项字体测试，无忽略。

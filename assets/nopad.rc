@@ -1,2 +1,5 @@
 // GPUI loads icon group 1 when registering the window class.
 1 ICON "nopad.ico"
+
+// Keep the MIT notice with the standalone Windows download.
+2 RCDATA "../LICENSE"

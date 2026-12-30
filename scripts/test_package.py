@@ -18,10 +18,12 @@ class PackageTest(unittest.TestCase):
         self.version = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
         self.windows = self.target / "x86_64-pc-windows-msvc/release/nopad.exe"
         self.linux = self.target / "release/nopad"
+        self.license = (ROOT / "LICENSE").read_bytes()
         self.icon = (ROOT / "assets/nopad.png").read_bytes()
         for path, magic in ((self.windows, b"MZ"), (self.linux, b"\x7fELF")):
             path.parent.mkdir(parents=True)
             path.write_bytes(magic + self.icon + f"Nopad  {self.version}".encode())
+        self.windows.write_bytes(self.windows.read_bytes() + self.license)
         self.linux.chmod(0o755)
 
     def test_packages_preserve_samples_and_exclude_unrelated_files(self):
@@ -31,7 +33,7 @@ class PackageTest(unittest.TestCase):
         examples = {
             "main.cpp", "hello.py", "settings.json", "alignment.txt", "nopad-font.txt",
             "gbk.txt", "gb18030.txt", "utf16-le.txt", "utf16-be.txt",
-            "周五 待办.txt", "Lilac.json", "使用说明.txt",
+            "周五 待办.txt", "Lilac.json", "使用说明.txt", "LICENSE",
         }
         prefix = f"nopad-{self.version}/"
         with (
@@ -49,6 +51,7 @@ class PackageTest(unittest.TestCase):
             self.assertEqual(linux.extractfile(prefix + "nopad.png").read(), self.icon)
             self.assertTrue(linux.getmember(prefix + "nopad").mode & 0o111)
             self.assertEqual(win.read("nopad.exe"), (out / "nopad.exe").read_bytes())
+            self.assertEqual(win.read("LICENSE"), self.license)
             for name in examples - {"使用说明.txt"}:
                 self.assertEqual(win.read(name), linux.extractfile(prefix + name).read())
             self.assertTrue(win.read("main.cpp").startswith(b"\xef\xbb\xbf#include <iostream>\r\n"))
@@ -96,3 +99,15 @@ class PackageTest(unittest.TestCase):
                     package(self.target, self.output)
                 self.assertFalse((self.output / self.version).exists())
                 path.write_bytes(original)
+
+    def test_standalone_windows_binary_needs_license(self):
+        self.windows.write_bytes(self.windows.read_bytes().removesuffix(self.license))
+        with self.assertRaisesRegex(ValueError, "LICENSE"):
+            package(self.target, self.output)
+        self.assertFalse((self.output / self.version).exists())
+
+    def test_windows_checkout_can_embed_crlf_license(self):
+        crlf = self.license.replace(b"\n", b"\r\n")
+        self.windows.write_bytes(self.windows.read_bytes().replace(self.license, crlf))
+        out = package(self.target, self.output)
+        self.assertEqual((out / "nopad.exe").read_bytes(), self.windows.read_bytes())

@@ -43,13 +43,19 @@ def package(target, releases):
     # The X11 icon is also the 128px PNG inside the Windows ICO. Earlier
     # builds of the same candidate have the version marker but no icon.
     icon = (ASSETS / "nopad.png").read_bytes()
+    license_text = (ROOT / "LICENSE").read_bytes()
     for binary, magic in ((windows, b"MZ"), (linux, b"\x7fELF")):
         data = binary.read_bytes()
         if not data.startswith(magic) or not marker.search(data):
             raise ValueError(f"Expected Nopad {version} in {binary}")
         if icon not in data:
             raise ValueError(f"Missing Nopad icon in {binary}")
+        # Windows checkouts may embed CRLF while packaging runs on Linux.
+        if binary == windows and license_text not in data:
+            if license_text.replace(b"\n", b"\r\n") not in data:
+                raise ValueError(f"Missing LICENSE in {binary}")
     files = samples()
+    files["LICENSE"] = license_text
     notes = (ROOT / "scripts/使用说明.txt").read_text(encoding="utf-8").format(version=version)
 
     releases.mkdir(parents=True, exist_ok=True)

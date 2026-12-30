@@ -2,6 +2,7 @@
 name = "nopad"
 version = "1.0.0-rc.2"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
 encoding_rs = "0.8"

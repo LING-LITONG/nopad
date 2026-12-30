@@ -237,6 +237,8 @@ python3 -B scripts/package.py
 
 脚本从 Cargo.toml 读取版本，检查 ELF、PE 文件标记和帮助菜单中的版本字符串。输出到 `releases/<版本号>/`，已有目录会被拒绝。请保留旧 Nodepad 候选包，验证同版本更名包时使用没有该版本目录的独立构建工作树。版本检查不能区分同版本的不同提交，打包前需从待交付提交重新构建。按上文独立检查 PE 架构、导入表和着色器。
 
+两个压缩包均附带根目录的 [MIT 许可证](../LICENSE)。独立下载的 Windows 程序通过 RCDATA 资源 2 嵌入同一份正文，打包时检查其内容。第三方依赖仍适用各自的许可条款。
+
 两端均包含[使用说明模板](../scripts/使用说明.txt)生成的说明和十一份示例。0.8.0 增加四份编码样本，由 Python 编码器生成，打包单测对照固定字节。打包后核对 [main.cpp](examples/main.cpp)、[对齐样本](examples/alignment.txt)、[字体配置](examples/nopad-font.txt)和[中文路径样本](examples/周五%20待办.txt)为 UTF-8 BOM 和 CRLF。[hello.py](examples/hello.py)、[settings.json](examples/settings.json) 与 [Lilac.json](examples/Lilac.json) 使用无 BOM 的 UTF-8 和 LF。解压后比对程序字节与执行权限，再按[集中验收清单](plans/2026-12-18-试用包与集中验收.md)验证。
 
 源码包单独从已提交的 Git 版本生成。例如 1.0.0-rc.2 使用 `git archive --format=zip --prefix=nopad/ -o releases/1.0.0-rc.2/Nopad-1.0.0-rc.2-source.zip HEAD`。核对 ZIP 注释里的提交号、文件清单和内容，排除本地规则、协作记录、构建缓存及试用包。
